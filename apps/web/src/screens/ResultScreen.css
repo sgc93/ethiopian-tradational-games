@@ -98,9 +98,11 @@
   color: var(--text-300);
 }
 
+/* The loser's medal is tarnished. */
 .ui-layer .result-lost .result-crest {
   color: var(--text-500);
   opacity: 0.8;
+  filter: saturate(0.35) brightness(0.82);
 }
 
 .ui-layer .result-lost.panel {

@@ -32,11 +32,11 @@
   color: var(--paper-ink);
 }
 
-/* The band, faint, and over it the same band in ink as far as the loading has got. */
+/* A faint channel, and in it the board's band in brass as far as the loading has got (ink until the picture is in). */
 .loading-bar {
   position: relative;
   width: calc(160px * var(--ui));
-  height: 7px;
+  height: max(8px, calc(9px * var(--ui)));
   margin-bottom: calc(14px * var(--ui));
   overflow: hidden;
   background: rgba(59, 36, 20, 0.16);
@@ -45,7 +45,9 @@
 .loading-bar i {
   display: block;
   height: 100%;
-  background: var(--paper-ink);
+  background:
+    var(--band) left center / auto 100% repeat-x,
+    var(--paper-ink);
   transition: width 200ms ease-out;
 }
 

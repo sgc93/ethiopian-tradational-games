@@ -1,3 +1,4 @@
+import crest from '../art/crest.webp';
 import { ibexPath } from './ibexPath';
 
 /** The ibex head's side outline from the blueprint, fitted into the 56-unit crest. */
@@ -19,8 +20,12 @@ export interface EmblemProps {
 }
 
 /**
- * The crest: the board's ibex head as a solid stamp inside a brass ring set with the band's
+ * The crest: the board's ibex head struck on a brass medal, inside a rim cut with the band's
  * window marks. It stands for the game on the loading screen, the title and the result.
+ *
+ * The medal is a picture (src/ui/art/crest.webp, made from the reference carving). The drawn
+ * stamp stays underneath it: it is what shows for the moment before the picture arrives, and
+ * wherever pictures are not loaded.
  */
 export function Emblem({ size = 56, className, label }: EmblemProps) {
   return (
@@ -38,6 +43,7 @@ export function Emblem({ size = 56, className, label }: EmblemProps) {
       <path className="emblem-ticks" d={TICKS} />
       <circle className="emblem-ring" cx="28" cy="28" r="21.6" />
       <path className="emblem-head" d={EMBLEM_PATH} />
+      <image className="emblem-medal" href={crest} x="0" y="0" width="56" height="56" />
     </svg>
   );
 }

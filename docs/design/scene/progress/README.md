@@ -291,3 +291,36 @@ Magnific's PBR extraction was run on the game's own tiles, and its maps replace 
 **Not judged here:** the frame rate with the heavier heads and two 2048 px textures on a real phone.
 
 **Still open:** the neck's foot is flared at its sides only; at the front the store's rim, and at the back the board's end, leave no room. The stones, the carved band and the body's shape are still this project's own geometry.
+
+## Part 10: the interface's fittings in real brass and leather
+
+The interface kept its layout and its idea (a game case: leather grounds, brass fittings, bone lettering) but every material in it had been drawn in CSS: noise for the grain, one-pixel gradients for the brass, a flat vector stamp for the crest. Those are now pictures, generated with Magnific from the owner's reference images and cut small. Home before: [p10-home-before.jpg](p10-home-before.jpg). After: [p10-home.jpg](p10-home.jpg).
+
+### The pieces
+
+Six pictures were chosen from fifteen ([p10-art.jpg](p10-art.jpg) shows the candidates for the medal, the corner, the bezel and the leather). They are recorded in [`../../ui/sources/manifest.json`](../../ui/sources/manifest.json), and `tools/assets/ui-art.mjs` builds the game's files from them into `apps/web/src/ui/art/`.
+
+- **The crest** is a brass medal of the walia ibex, made from the side photograph of the carved head (07). It replaces the stamp on the title, the loading screen, the result and the bottom bar. The drawn stamp stays underneath for the moment before the picture arrives. The loser's medal on the result is tarnished.
+- **Panels** have a brass moulding all round and a cast corner fitting at each corner, cut in the stepped pyramids of the board's band (reference 15).
+- **The band** under every header and along both bars is the board's carved band cast in brass, in place of the line drawing. The loading bar fills with it.
+- **Buttons** are a bevelled brass rim with cut corners round a leather face. The rim is one picture cut in nine, so it stretches to any button. Keyboard focus draws an ember line that follows the cut corners.
+- **Round buttons and the players' avatars** sit in a notched brass bezel.
+- **The leather** is a real hide's creases, laid as a thin warm veil over the same dark and oxblood grounds as before, so the palette (`tokens.css`) is unchanged.
+
+[p10-play.jpg](p10-play.jpg) · [p10-menu.jpg](p10-menu.jpg) · [p10-rules.jpg](p10-rules.jpg) · [p10-summary.jpg](p10-summary.jpg) · [p10-result.jpg](p10-result.jpg)
+
+### How the pictures were made to fit
+
+- **Geometry that must be exact is built, not generated.** The button's rim is cut into nine pieces that are resized one by one, so the slice lines stay exact. The panel's moulding is the plaque's own cross-section swept round a square. The band's repeat (418 px) was measured by autocorrelation and two repeats were cut, with the ends faded together.
+- **The grain is one flat colour with a varying opacity.** As light and dark in three colour channels it was 130 KB; as opacity alone it is 20 KB.
+- **Size:** the seven files are about 55 KB together. The four smallest are inlined in the stylesheet.
+
+**Checked:** typecheck, 208 unit tests, 36 of 36 end-to-end tests, and the download at 2,819.2 KB gzip of the 2,929.7 KB budget. Every screen was looked at on an 844 × 390 phone view: loading, home and its two setup steps, rules, about, the coin, play, the pause menu, the round summary, the result, and "turn your phone".
+
+**Cost:** 750 Magnific credits (15 pictures at 50 each).
+
+**Not committed:** the six source pictures (15 MB). They are on the owner's machine and in the owner's Magnific project "Gebeta". The built outputs are committed.
+
+**Unchanged:** the icons (they are crisper as vector shapes at 14 to 18 px), the lettering, the small toggles in the rules and the pause menu, the round plaque that hangs from the top bar, and the count discs over the cups.
+
+**Not judged here:** the Amharic screens with the new buttons, and any of this on a real phone.

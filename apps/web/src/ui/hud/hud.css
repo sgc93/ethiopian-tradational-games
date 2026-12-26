@@ -38,7 +38,7 @@
   bottom: calc(5px * var(--ui) + var(--safe-b));
 }
 
-/* The avatar: a stamped icon in a ringed medallion, the ring in the player's colour. */
+/* The avatar: a stamped icon in the kit's brass bezel; the player whose turn it is gets a ring in their colour. */
 .plate .av {
   flex: none;
   width: calc(34px * var(--ui));
@@ -47,10 +47,8 @@
   display: grid;
   place-items: center;
   color: var(--text-300);
-  background: radial-gradient(circle at 40% 30%, var(--ink-700), var(--ink-950));
-  box-shadow:
-    0 0 0 1px var(--ink-950),
-    0 0 0 2.5px var(--gold-700);
+  background: url('../art/bezel.webp') center / 100% 100% no-repeat;
+  box-shadow: 0 2px 6px rgba(40, 20, 8, 0.4);
   transition:
     box-shadow 300ms ease,
     color 300ms ease;
@@ -59,8 +57,7 @@
 .plate.active .av {
   color: var(--text-100);
   box-shadow:
-    0 0 0 1px var(--ink-950),
-    0 0 0 2.5px var(--acc),
+    0 0 0 1.5px var(--acc),
     0 0 14px var(--acc);
 }
 
@@ -447,14 +444,12 @@
 @keyframes av-ring {
   0% {
     box-shadow:
-      0 0 0 1px var(--ink-950),
-      0 0 0 2.5px var(--acc),
-      0 0 0 3px var(--acc);
+      0 0 0 1.5px var(--acc),
+      0 0 0 2px var(--acc);
   }
   100% {
     box-shadow:
-      0 0 0 1px var(--ink-950),
-      0 0 0 2.5px var(--acc),
+      0 0 0 1.5px var(--acc),
       0 0 0 14px transparent;
   }
 }

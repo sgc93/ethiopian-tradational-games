@@ -5,6 +5,7 @@
   "scripts": {
     "build": "node process.mjs",
     "fonts": "node fonts.mjs",
+    "ui-art": "node ui-art.mjs",
     "test": "node --test"
   },
   "devDependencies": {

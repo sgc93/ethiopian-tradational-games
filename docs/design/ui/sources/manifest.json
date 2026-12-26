@@ -1,0 +1,66 @@
+{
+  "note": "The pictures the interface's art is built from. Each was generated in the owner's Magnific project \"Gebeta\" (image generation, Google Nano Banana 3, 1k) on 2026-12-26. The .png files are 2 to 3 MB each and are not committed; they are kept here on the owner's machine and in that project. The built outputs (apps/web/src/ui/art/*.webp, about 55 KB together) are committed, so the game builds without them; only re-running tools/assets/ui-art.mjs needs the sources.",
+  "sources": [
+    {
+      "id": "crest",
+      "file": "crest.png",
+      "what": "A round cast-brass medal with the walia ibex head in raised relief, in profile facing right, inside a rim cut with small rectangular notches.",
+      "reference": "docs/design/board/images/07-side.jpg (the carved head from the side)",
+      "candidates": 3,
+      "status": "accepted",
+      "check": "beside reference 07: one ridged horn in a wide arc, the ear, the almond eye and the beard are the carving's; read at 40 px in the game's bars",
+      "output": "crest.webp, 256 px, cut to a clean circle"
+    },
+    {
+      "id": "bezel",
+      "file": "bezel.png",
+      "what": "A round brass bezel ring with a notched band and an inner bead round an empty disc of dark leather.",
+      "reference": "none (described)",
+      "candidates": 2,
+      "status": "accepted",
+      "check": "round, empty centre; an 18 px icon sits inside it at 40 px",
+      "output": "bezel.webp, 144 px"
+    },
+    {
+      "id": "corner",
+      "file": "corner.png",
+      "what": "A flat brass corner fitting for a top-left corner: two straight arms carrying the band's zigzag, the inner edge cut in stepped pyramids.",
+      "reference": "docs/design/board/images/15-band-flat-colour-view.jpg (the carved band)",
+      "candidates": 3,
+      "status": "accepted",
+      "check": "outer edges straight and flush; the same piece turned four ways closes a panel",
+      "output": "corner.webp, 96 px"
+    },
+    {
+      "id": "plaque",
+      "file": "plaque.png",
+      "what": "A wide button plaque: a narrow bevelled brass rim with its four corners cut off, round an empty face of dark leather.",
+      "reference": "none (described)",
+      "candidates": 3,
+      "status": "accepted",
+      "check": "rim of even width (30 px of 2048), corners cut 83 px; cut into nine pieces it stretches to any button",
+      "output": "plaque.webp (the button's nine-slice) and frame.webp (the same moulding swept round a square, for panels)"
+    },
+    {
+      "id": "band",
+      "file": "band.png",
+      "what": "The board's carved band cast in brass, in low relief: the zigzag with stepped pyramids between two rows of small windows.",
+      "reference": "docs/design/board/images/15-band-flat-colour-view.jpg",
+      "candidates": 2,
+      "status": "accepted",
+      "check": "the zigzag repeats every 418 px (autocorrelation); two repeats tile with the ends faded together",
+      "output": "band.webp, 28 px tall"
+    },
+    {
+      "id": "leather",
+      "file": "leather.png",
+      "what": "Old vegetable-tanned leather photographed straight down under even light.",
+      "reference": "none (described)",
+      "candidates": 2,
+      "status": "accepted",
+      "check": "only its creases and grain are used, as a thin warm veil made to tile; tiled 3 x 3 in the panels with no seam",
+      "output": "grain.webp, 256 px"
+    }
+  ],
+  "cost": "750 Magnific credits: 15 pictures at 50 each, of which 6 are used."
+}

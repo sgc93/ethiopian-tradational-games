@@ -2,8 +2,11 @@
  * The interface tokens. The values are mirrored in tokens.ts.
  *
  * The interface is the fittings of the object on screen: panels are the oxblood leather of a
- * game case, the linework is brass inlay, and the icons and text are the colour of bone. The
+ * game case, the fittings are cast brass, and the icons and text are the colour of bone. The
  * scene behind is a daylight studio, so these are dark, opaque materials set against light paper.
+ *
+ * The leather's grain and the brass pieces are pictures (src/ui/art, built by tools/assets/ui-art.mjs
+ * from the generated sources recorded in docs/design/ui/sources/manifest.json).
  */
 :root {
   /* Ebony and case leather: the grounds. */
@@ -41,12 +44,12 @@
   --f-text: 'EB Garamond', Georgia, serif;
   --f-geez: 'Noto Serif Ethiopic', serif;
 
-  /* The grain of worked leather: fine noise, laid over every dark ground. */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .86 0 0 0 0 .7 0 0 0 .5 -.16'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
-  /* The board's carved band as brass inlay: the zigzag with the window row over it, 20 px a repeat. */
-  --band: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10' viewBox='0 0 20 10'%3E%3Cpath d='M0 8.6 5 3.4l5 5.2 5-5.2 5 5.2' fill='none' stroke='%23c9a15a' stroke-width='1.1' stroke-linejoin='miter'/%3E%3Cpath d='M3.6 9.6 5 8.1l1.4 1.5zM13.6 9.6 15 8.1l1.4 1.5z' fill='%23c9a15a'/%3E%3Cpath d='M1 0h2.6v1.5H1zM6 0h2.6v1.5H6zM11 0h2.6v1.5H11zM16 0h2.6v1.5H16z' fill='%23c9a15a' opacity='.7'/%3E%3C/svg%3E");
-  /* A stepped corner, from the band's stepped pyramids: 12 px, drawn for the top-left. */
-  --corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M0 0h12v2.4H8.8v3.2H5.6v3.2H2.4V12H0z' fill='%23c9a15a'/%3E%3C/svg%3E");
+  /* The grain of worked leather: a hide's creases as a thin cream veil, laid over every dark ground. */
+  --grain: url('./art/grain.webp');
+  /* The board's carved band cast in brass: the zigzag between its two rows of windows, two repeats a tile. */
+  --band: url('./art/band.webp');
+  /* A brass corner fitting cut in the band's stepped pyramids, drawn for the top-left. */
+  --corner: url('./art/corner.webp');
 
   /* The interface scale: clamp(0.82, visible height / 390, 1.6), set by the interface layer. */
   --ui: 1;

@@ -3,10 +3,10 @@
  * by the interface layer), with minimums: captions 9.5 px, body 12 px, buttons 36 px tall,
  * medallions 34 px.
  *
- * The materials are a game case's: grained oxblood leather for the grounds, brass inlay for the
- * lines, bone for the lettering and the stamped icons. The ornament is the board's own carving:
+ * The materials are a game case's: grained oxblood leather for the grounds, cast brass for the
+ * fittings, bone for the lettering and the stamped icons. The ornament is the board's own carving:
  * its band of zigzags and windows runs under every header, and its stepped pyramids turn the
- * corners.
+ * corners. The brass and the grain are pictures (see tokens.css).
  */
 
 /* ---------- the layer ---------- */
@@ -79,12 +79,15 @@
   box-sizing: border-box;
   padding: calc(18px * var(--ui)) calc(24px * var(--ui));
   background: var(--leather);
-  border: 1px solid var(--gold-500);
+  /* A brass moulding all round, three pixels of it: the nine-slice's edges stretch. */
+  border: 3px solid var(--gold-500);
+  border-image: url('../art/frame.webp') 12 / 3px stretch;
   box-shadow:
     0 20px 44px rgba(40, 20, 8, 0.5),
     0 1px 0 rgba(0, 0, 0, 0.5),
-    inset 0 0 0 3px var(--ink-950),
-    inset 0 0 0 4px var(--line-soft);
+    inset 0 0 0 1px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 4px rgba(18, 9, 7, 0.55),
+    inset 0 0 0 5px var(--line-soft);
   /* Never taller than the screen has room for: the rest scrolls inside. */
   max-height: calc(100% - var(--panel-taken, 0px) - 12px);
   overflow: hidden auto;
@@ -92,33 +95,33 @@
   scrollbar-color: var(--gold-700) transparent;
 }
 
-/* The stepped corners, one drawing turned four ways. */
+/* The brass corner fittings, one casting turned four ways. */
 .ui-layer .panel > .k {
   position: absolute;
-  width: 12px;
-  height: 12px;
+  width: max(20px, calc(24px * var(--ui)));
+  height: max(20px, calc(24px * var(--ui)));
   background: var(--corner) center / contain no-repeat;
-  opacity: 0.85;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.55));
   pointer-events: none;
 }
 
 .ui-layer .k.tl {
-  left: 3px;
-  top: 3px;
+  left: 0;
+  top: 0;
 }
 .ui-layer .k.tr {
-  right: 3px;
-  top: 3px;
+  right: 0;
+  top: 0;
   transform: scaleX(-1);
 }
 .ui-layer .k.bl {
-  left: 3px;
-  bottom: 3px;
+  left: 0;
+  bottom: 0;
   transform: scaleY(-1);
 }
 .ui-layer .k.br {
-  right: 3px;
-  bottom: 3px;
+  right: 0;
+  bottom: 0;
   transform: scale(-1);
 }
 
@@ -129,19 +132,18 @@
   margin: calc(-18px * var(--ui)) calc(-24px * var(--ui)) calc(14px * var(--ui));
   padding: calc(11px * var(--ui)) calc(46px * var(--ui)) calc(17px * var(--ui));
   background: var(--oxblood);
-  border-bottom: 1px solid var(--gold-500);
-  box-shadow: inset 0 0 0 3px rgba(18, 9, 7, 0.55);
+  box-shadow: inset 0 10px 14px -8px rgba(255, 214, 170, 0.14);
 }
 
 .ui-layer .panel-head::after {
   content: '';
   position: absolute;
-  left: 16px;
-  right: 16px;
-  bottom: 4px;
-  height: 7px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: max(8px, calc(9px * var(--ui)));
   background: var(--band) center / auto 100% repeat-x;
-  opacity: 0.8;
+  box-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5);
 }
 
 .ui-layer .panel-head .ttl {
@@ -167,7 +169,7 @@
 /* A stretch of the board's band as a rule, between parts of a panel or a bar. */
 .ui-layer .divider {
   width: calc(150px * var(--ui));
-  height: 7px;
+  height: max(8px, calc(9px * var(--ui)));
   margin: calc(9px * var(--ui)) auto calc(12px * var(--ui));
   background: var(--band) center / auto 100% repeat-x;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
@@ -179,9 +181,13 @@
 }
 
 /* ---------- buttons ---------- */
-/* A plaque with clipped corners: a brass edge, a leather face and a fine inner line. */
+/* A plaque with clipped corners: a cast-brass rim (a nine-slice picture) round a leather face.
+   --edge is how wide a corner slice is drawn; the rim and the cut corner follow from the picture's
+   own proportions (a 112 px slice holds an 83 px cut and a 30 px rim). */
 .ui-layer .btn {
-  --notch: 7px;
+  --edge: max(9.5px, calc(10.8px * var(--ui)));
+  --notch: calc(var(--edge) * 0.741);
+  --rim: calc(var(--edge) * 0.268);
   --face: var(--grain), linear-gradient(180deg, var(--ink-700), var(--ink-950));
   position: relative;
   isolation: isolate;
@@ -201,20 +207,10 @@
   text-align: center;
   white-space: nowrap;
   color: var(--gold-200);
-  background: linear-gradient(180deg, var(--gold-400), var(--gold-700));
+  background: none;
   border: 0;
   border-radius: 0;
   box-shadow: none;
-  clip-path: polygon(
-    var(--notch) 0,
-    calc(100% - var(--notch)) 0,
-    100% var(--notch),
-    100% calc(100% - var(--notch)),
-    calc(100% - var(--notch)) 100%,
-    var(--notch) 100%,
-    0 calc(100% - var(--notch)),
-    0 var(--notch)
-  );
   cursor: pointer;
   transition:
     filter 120ms ease,
@@ -222,30 +218,40 @@
     opacity 120ms ease;
 }
 
+/* The brass. */
 .ui-layer .btn::before {
   content: '';
   position: absolute;
-  inset: 1px;
-  z-index: -1;
-  background: var(--face);
-  clip-path: polygon(
-    calc(var(--notch) - 0.5px) 0,
-    calc(100% - var(--notch) + 0.5px) 0,
-    100% calc(var(--notch) - 0.5px),
-    100% calc(100% - var(--notch) + 0.5px),
-    calc(100% - var(--notch) + 0.5px) 100%,
-    calc(var(--notch) - 0.5px) 100%,
-    0 calc(100% - var(--notch) + 0.5px),
-    0 calc(var(--notch) - 0.5px)
-  );
+  inset: 0;
+  z-index: -2;
+  box-sizing: border-box;
+  border: var(--edge) solid transparent;
+  border-image: url('../art/plaque.webp') 36 fill / var(--edge) stretch;
+  filter: drop-shadow(0 2px 2px rgba(20, 8, 4, 0.5));
+  pointer-events: none;
 }
 
+/* The face, set inside the rim with the same cut corners (the cut is the rim's own, moved in). */
 .ui-layer .btn::after {
+  --cut: calc(var(--notch) - var(--rim) * 0.586);
   content: '';
   position: absolute;
-  inset: 4px;
+  inset: var(--rim);
   z-index: -1;
-  border: 1px solid var(--line-soft);
+  background: var(--face);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.5),
+    inset 0 6px 8px -5px rgba(255, 214, 170, 0.16);
+  clip-path: polygon(
+    var(--cut) 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut)),
+    0 var(--cut)
+  );
   pointer-events: none;
 }
 
@@ -262,16 +268,15 @@
   gap: calc(8px * var(--ui));
 }
 
-/* The one main action: oxblood, with a brighter edge. */
+/* The one main action: oxblood, in polished brass. */
 .ui-layer .btn-primary {
   --face: var(--oxblood);
   color: #fff3da;
-  background: linear-gradient(180deg, var(--gold-200), var(--gold-500));
   text-shadow: 0 1px 0 rgba(30, 10, 6, 0.7);
 }
 
-.ui-layer .btn-primary::after {
-  border-color: rgba(240, 220, 171, 0.3);
+.ui-layer .btn-primary::before {
+  filter: brightness(1.28) saturate(1.1) drop-shadow(0 2px 2px rgba(20, 8, 4, 0.5));
 }
 
 /* Lettering alone. */
@@ -280,7 +285,6 @@
   padding: 0 calc(6px * var(--ui));
   color: var(--gold-400);
   background: none;
-  clip-path: none;
 }
 
 .ui-layer .btn-quiet::before,
@@ -315,8 +319,9 @@
   color: var(--gold-200);
 }
 
-/* States: hover brightens the plaque; press moves it 1 px down; focus turns its edge to ember
-   (an outline would be cut off with the corners); disabled is 40 % opacity. */
+/* States: hover brightens the plaque; press moves it 1 px down; focus draws an ember line round
+   the brass, following its cut corners (four hard shadows of the picture, one each way);
+   disabled is 40 % opacity. */
 .ui-layer .btn:hover:not(:disabled) {
   filter: brightness(1.22);
 }
@@ -333,19 +338,15 @@
 
 .ui-layer .btn:focus-visible {
   outline: none;
-  background: var(--ember-400);
 }
 
 .ui-layer .btn:focus-visible::before {
-  inset: 2px;
+  filter: brightness(1.2) drop-shadow(2px 0 0 var(--ember-400)) drop-shadow(-2px 0 0 var(--ember-400)) drop-shadow(0 2px 0 var(--ember-400))
+    drop-shadow(0 -2px 0 var(--ember-400));
 }
 
-.ui-layer .btn:focus-visible::after {
-  border-color: var(--ember-300);
-}
-
+/* Lettering alone has no brass to ring. */
 .ui-layer .btn-quiet:focus-visible {
-  background: none;
   outline: 2px solid var(--ember-400);
   outline-offset: 2px;
 }
@@ -362,7 +363,7 @@
 }
 
 /* ---------- medallion ---------- */
-/* A round icon button: a leather face in a brass bezel cut with the band's window marks. */
+/* A round icon button: a leather face in a cast-brass bezel cut with the band's window marks (a picture). */
 .ui-layer .medal {
   box-sizing: border-box;
   display: grid;
@@ -374,12 +375,8 @@
   border: 0;
   border-radius: 50%;
   color: var(--text-100);
-  background:
-    radial-gradient(circle closest-side, var(--ink-700) 0 60%, var(--ink-950) 61% 68%, transparent 69%),
-    repeating-conic-gradient(var(--gold-500) 0 3.5deg, var(--ink-950) 3.5deg 12deg);
-  box-shadow:
-    0 0 0 1px var(--gold-500),
-    0 3px 8px rgba(40, 20, 8, 0.45);
+  background: url('../art/bezel.webp') center / 100% 100% no-repeat;
+  box-shadow: 0 3px 8px rgba(40, 20, 8, 0.45);
   cursor: pointer;
   transition:
     filter 120ms ease,
@@ -462,32 +459,29 @@
   position: absolute;
   left: 0;
   right: 0;
-  height: calc(7px * var(--ui));
+  height: max(8px, calc(9px * var(--ui)));
   background: var(--band) center / auto 100% repeat-x;
-  opacity: 0.85;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
 }
 
 .ui-layer .bar-top {
   top: 0;
   height: calc(52px * var(--ui));
-  border-bottom: 1px solid var(--gold-500);
   box-shadow: 0 8px 22px rgba(40, 20, 8, 0.35);
 }
 
 .ui-layer .bar-top::after {
-  bottom: calc(3px * var(--ui));
+  bottom: 0;
 }
 
 .ui-layer .bar-bottom {
   bottom: 0;
   height: calc(58px * var(--ui) + var(--safe-b));
-  border-top: 1px solid var(--gold-500);
   box-shadow: 0 -8px 22px rgba(40, 20, 8, 0.3);
 }
 
 .ui-layer .bar-bottom::after {
-  top: calc(3px * var(--ui));
-  transform: scaleY(-1);
+  top: 0;
 }
 
 .ui-compact .ui-layer .bar-top,
