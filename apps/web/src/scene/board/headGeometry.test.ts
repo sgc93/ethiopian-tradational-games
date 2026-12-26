@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { expect, test } from 'vitest';
 import { BLUEPRINT } from './blueprint';
-import { fromBufferGeometry, placeHead, toBufferGeometry } from './headGeometry';
+import { fromBufferGeometry, headPlacement, toBufferGeometry } from './headGeometry';
 
 /** A stand-in head: a box reaching from the neck axis forward to the muzzle. */
 function stubHead(): THREE.BufferGeometry {
@@ -10,13 +10,19 @@ function stubHead(): THREE.BufferGeometry {
   return g;
 }
 
-test('placeHead puts the heads at the board ends, facing each other', () => {
-  const b = placeHead(stubHead(), 'B');
-  b.computeBoundingBox();
-  expect(b.boundingBox!.max.x).toBeCloseTo(-BLUEPRINT.heads.x + BLUEPRINT.heads.measures.muzzle, 3); // muzzle towards +x
-  const a = placeHead(stubHead(), 'A');
-  a.computeBoundingBox();
-  expect(a.boundingBox!.min.x).toBeCloseTo(BLUEPRINT.heads.x - BLUEPRINT.heads.measures.muzzle, 3); // muzzle towards −x
+/** The stand-in head as it stands at an end of the board. */
+function placed(end: 'A' | 'B'): THREE.Box3 {
+  const { position, turn } = headPlacement(end, BLUEPRINT);
+  const mesh = new THREE.Mesh(stubHead());
+  mesh.position.set(...position);
+  mesh.rotation.y = turn;
+  mesh.updateMatrixWorld();
+  return new THREE.Box3().setFromObject(mesh);
+}
+
+test('the heads stand at the board ends, facing each other', () => {
+  expect(placed('B').max.x).toBeCloseTo(-BLUEPRINT.heads.x + BLUEPRINT.heads.measures.muzzle, 3); // muzzle towards +x
+  expect(placed('A').min.x).toBeCloseTo(BLUEPRINT.heads.x - BLUEPRINT.heads.measures.muzzle, 3); // muzzle towards −x
 });
 
 test('geometry data round-trips through the transferable arrays with unit normals', () => {

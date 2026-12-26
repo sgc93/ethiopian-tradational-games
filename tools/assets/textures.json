@@ -13,8 +13,14 @@
       "saturation": 0.98
     },
     "outputs": [
-      "color"
-    ]
+      "color",
+      "pbr-normal",
+      "pbr-rough"
+    ],
+    "pbr": "../../docs/design/scene/sources/pbr/wood",
+    "normalSize": 512,
+    "roughSize": 256,
+    "normalStrength": 1
   },
   {
     "id": "endgrain",
@@ -62,10 +68,11 @@
     },
     "outputs": [
       "color",
-      "normal"
+      "pbr-normal"
     ],
     "normalSize": 512,
-    "normalStrength": 1.4
+    "normalStrength": 1,
+    "pbr": "../../docs/design/scene/sources/pbr/earth"
   },
   {
     "id": "mat",
@@ -74,10 +81,11 @@
     "seamless": false,
     "outputs": [
       "color",
-      "normal"
+      "pbr-normal"
     ],
-    "normalSize": 256,
-    "normalStrength": 2.5
+    "normalSize": 512,
+    "normalStrength": 1,
+    "pbr": "../../docs/design/scene/sources/pbr/mat"
   },
   {
     "id": "basalt",

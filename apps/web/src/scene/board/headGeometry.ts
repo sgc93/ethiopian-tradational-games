@@ -35,13 +35,13 @@ export function fromBufferGeometry(g: THREE.BufferGeometry): GeometryData {
 }
 
 /**
- * Moves a head-local geometry (u forward, v up, w sideways) to one end of the board. End B's head
- * stands at x = −heads.x and faces +x; end A's stands at +heads.x and faces −x. The heads
- * themselves are sculpted in `sculpt/` and shipped prebuilt (`headMesh.ts`).
+ * Where a head (head-local: u forward, v up, w sideways) stands at one end of the board, as a
+ * position and a turn about the vertical. End B's head stands at x = −heads.x and faces +x; end
+ * A's stands at +heads.x and faces −x. The head is mounted this way, not moved in its geometry,
+ * because its normal map is in the head's own space. The head itself is built offline
+ * (`scripts/build-heads.ts`) and shipped prebuilt (`headMesh.ts`).
  */
-export function placeHead<T extends THREE.BufferGeometry>(g: T, end: 'A' | 'B', bp?: Blueprint): T {
+export function headPlacement(end: 'A' | 'B', bp?: Blueprint): { position: [number, number, number]; turn: number } {
   const x = bp?.heads.x ?? 5.25;
-  if (end === 'A') g.rotateY(Math.PI).translate(x, 0, 0);
-  else g.translate(-x, 0, 0);
-  return g;
+  return end === 'A' ? { position: [x, 0, 0], turn: Math.PI } : { position: [-x, 0, 0], turn: 0 };
 }

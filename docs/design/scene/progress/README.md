@@ -256,3 +256,38 @@ Four rules can be chosen, on a new Rules screen reached from the home bar. The f
 **Checked:** 58 tests in the rules package (14 new, among them whole matches played to a finish under every combination of direction, out-of-stones rule and passing-four rule), 217 unit tests in the app, 36 of 36 end-to-end tests, and the download at 1,682.4 KB gzip of the 2,929.7 KB budget.
 
 **For the owner:** the Amharic for the screen is in `docs/i18n-review.md`. Whether these are the variants households really play, and what each is called, is the owner's to say; a rule is one entry in `RULE_CHOICES` in `packages/gebeta-rules/src/types.ts` and a branch in `applyMove`.
+
+## Part 9: rebuilt from the reference images with Magnific
+
+The owner asked on 2026-12-26 for the game's look to be rebuilt from the reference images, from scratch, using the Magnific tools. This part covers the ibex heads and the materials.
+
+### The heads
+
+The heads are no longer modelled by hand. They are a carved model made by Magnific's image-to-3D from the owner's reference photographs of the head: front (08), side (07, and its mirror for the other side) and back (10).
+
+- **The model** has 294,388 triangles and a 4096 px colour atlas. Six clay views of it: [p9-head-model.jpg](p9-head-model.jpg). It is recorded in [`../../board/models/manifest.json`](../../board/models/manifest.json).
+- **The build** (`apps/web/scripts/build-heads.ts`) makes it fit to download. It scales the model to the blueprint's head, trims it to 30,000 triangles (12,000 on the lower tiers) keeping its uvs, and bakes the full model's surface normals into a normal map on those uvs, so the trimmed mesh still shows every cut. It grades the colour atlas to the board's own wood.
+- **In the game** a head is one mesh (horns included) with its own colour map and an object-space normal map, under the same oil finish as the board. It is mounted by position and turn, not moved in its geometry, because the normal map is in the head's own space.
+- **Gone:** the hand-built sculpt (`scene/board/sculpt/`: the signed-distance head, the swept horns, the marching-cubes mesher) and its tests. The pack format is now one mesh (`headPack.ts`, magic `IBX3`).
+
+In the game: [p9-head.jpg](p9-head.jpg), [p9-head-side.jpg](p9-head-side.jpg). The head before this part is [p7-head-after.jpg](p7-head-after.jpg).
+
+### The materials
+
+Magnific's PBR extraction was run on the game's own tiles, and its maps replace the ones this project derived from brightness.
+
+- **Wood:** the long grain's normal map and roughness, read through the block the same three ways as its colour (`woodMaterial.ts`). The relief worked out in the shader from the colour's slope is gone.
+- **Earth and mat:** their normal maps.
+- **Colour:** the body's wood is a little warmer and fuller (`woodGrade.ts`), and the head build grades the head to it, so body and heads read as one piece of wood.
+
+[p9-home.jpg](p9-home.jpg) · [p9-play.jpg](p9-play.jpg)
+
+**Checked:** typecheck, 208 unit tests, 36 of 36 end-to-end tests, and the download at 2,757.2 KB gzip of the 2,929.7 KB budget. The heads take about 1,270 KB of that for both tiers; the old ones took 490 KB.
+
+**Cost:** about 6,840 Magnific credits (two four-view models, one single-view model, three sets of maps).
+
+**Not committed:** the source model (12 MB) and the extracted maps (6 MB). They are on the owner's machine and in the owner's Magnific project "Gebeta". The built outputs are committed.
+
+**Not judged here:** the frame rate with the heavier heads and two 2048 px textures on a real phone.
+
+**Still open:** the neck stands on the board with a seam; in the reference it flows into it. The stones, the carved band and the body's shape are still this project's own geometry.

@@ -1,0 +1,21 @@
+{
+  "note": "The carved models the game's meshes are built from. The .glb files are large and are not committed; they are kept here on the owner's machine and in the owner's Magnific project \"Gebeta\". The built outputs (apps/web/public/models and apps/web/public/textures/ibex-head-*) are committed, so the game builds without them; only re-running apps/web/scripts/build-heads.ts needs the source.",
+  "models": [
+    {
+      "id": "ibex-head",
+      "file": "ibex-head.glb",
+      "tool": "Magnific image-to-3D, Tripo H3.1 engine, four views, detailed texture, 300,000-face limit",
+      "date": "2026-12-26",
+      "views": {
+        "front": "docs/design/board/images/08-front.jpg",
+        "right": "docs/design/board/images/07-side.jpg",
+        "back": "docs/design/board/images/10-back.jpg",
+        "left": "docs/design/board/images/07-side.jpg, mirrored"
+      },
+      "result": "294,388 triangles, 153,123 vertices, one 4096 px colour atlas",
+      "status": "accepted",
+      "check": "clay renders from six sides beside reference images 07, 08, 10 and 11 (docs/design/scene/progress/p9-head-model.jpg)",
+      "rejected": "The same four views with left and right exchanged grew a second face on the back of the head: the side photograph whose muzzle points right is the engine's \"right\" view. A single-view model from image 11 (Hi3D 3.0) was made as a second opinion and not used."
+    }
+  ]
+}

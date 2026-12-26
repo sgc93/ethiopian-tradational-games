@@ -3,42 +3,30 @@ import * as THREE from 'three';
 import { useBoardTextures } from '../textures';
 import { BLUEPRINT } from './blueprint';
 import type { Detail } from './bodyGeometry';
-import { placeHead } from './headGeometry';
+import { headPlacement } from './headGeometry';
 import { useBoardGeometry, type BoardGeometry } from './useBoardGeometry';
 import { woodMaterial } from './woodMaterial';
 
-/** The body's three (wood, sides, bowls), then the heads' and the horns'. */
-type Materials = [THREE.Material, THREE.Material, THREE.Material, THREE.Material, THREE.Material];
+/** The body's three (wood, sides, bowls), then the heads'. */
+type Materials = [THREE.Material, THREE.Material, THREE.Material, THREE.Material];
+
+const ENDS = (['A', 'B'] as const).map((end) => ({ end, ...headPlacement(end, BLUEPRINT) }));
 
 function BoardMeshes({ geometry, materials }: { geometry: BoardGeometry; materials: Materials }) {
   const body = materials.slice(0, 3);
-  const [, , , headWood, hornWood] = materials;
-  const heads = useMemo(
-    () =>
-      (['A', 'B'] as const).map((end) => ({
-        end,
-        head: placeHead(geometry.head.clone(), end, BLUEPRINT),
-        hornL: placeHead(geometry.hornL.clone(), end, BLUEPRINT),
-        hornR: placeHead(geometry.hornR.clone(), end, BLUEPRINT),
-      })),
-    [geometry],
-  );
+  const headWood = materials[3];
   return (
     <group>
       <mesh geometry={geometry.body} material={body} castShadow receiveShadow />
-      {heads.map((h) => (
-        <group key={h.end}>
-          <mesh geometry={h.head} material={headWood} castShadow receiveShadow />
-          <mesh geometry={h.hornL} material={hornWood} castShadow receiveShadow />
-          <mesh geometry={h.hornR} material={hornWood} castShadow receiveShadow />
-        </group>
+      {ENDS.map((h) => (
+        <mesh key={h.end} geometry={geometry.head} material={headWood} position={h.position} rotation-y={h.turn} castShadow receiveShadow />
       ))}
     </group>
   );
 }
 
-function TexturedBoard({ geometry }: { geometry: BoardGeometry }) {
-  const textures = useBoardTextures();
+function TexturedBoard({ geometry, detail }: { geometry: BoardGeometry; detail: Detail }) {
+  const textures = useBoardTextures(detail);
   const materials = useMemo(() => woodMaterial(textures), [textures]);
   return <BoardMeshes geometry={geometry} materials={materials} />;
 }
@@ -48,7 +36,7 @@ function PlainBoard({ geometry }: { geometry: BoardGeometry }) {
   const materials = useMemo((): Materials => {
     const wood = new THREE.MeshPhysicalMaterial({ color: '#8a5a34', roughness: 0.52, clearcoat: 0.28, clearcoatRoughness: 0.42 });
     const bowls = new THREE.MeshStandardMaterial({ color: '#5e3b20', roughness: 0.5 });
-    return [wood, wood, bowls, wood, wood];
+    return [wood, wood, bowls, wood];
   }, []);
   return <BoardMeshes geometry={geometry} materials={materials} />;
 }
@@ -64,14 +52,14 @@ class TextureBoundary extends Component<{ fallback: ReactNode; children: ReactNo
   }
 }
 
-/** The carved board: body, two ibex heads and their horns. Nothing until the geometry is built. */
+/** The carved board: body and two ibex heads. Nothing until the geometry is built. */
 export function Board({ detail = 'full' }: { detail?: Detail }) {
   const geometry = useBoardGeometry(detail);
   if (!geometry) return null;
   return (
     <TextureBoundary fallback={<PlainBoard geometry={geometry} />}>
       <Suspense fallback={<PlainBoard geometry={geometry} />}>
-        <TexturedBoard geometry={geometry} />
+        <TexturedBoard geometry={geometry} detail={detail} />
       </Suspense>
     </TextureBoundary>
   );

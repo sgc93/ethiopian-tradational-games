@@ -81,6 +81,33 @@
       "date": "2026-10-29",
       "status": "accepted",
       "note": "Code-made fallback while the Freepik connector was unreachable; regenerate from the spec prompt when it is back."
+    },
+    {
+      "id": "wood-pbr",
+      "source": "docs/design/scene/sources/pbr/wood-{normal,roughness,height}.png",
+      "tool": "Magnific PBR map extraction (Patina) from apps/web/public/textures/wood-color.webp",
+      "date": "2026-12-26",
+      "status": "accepted",
+      "used": "normal and roughness",
+      "note": "Not committed (large); kept on the owner's machine and in the owner's Magnific project \"Gebeta\". tools/assets/process.mjs turns the normal map to this project's convention by checking it against its own height map."
+    },
+    {
+      "id": "earth-pbr",
+      "source": "docs/design/scene/sources/pbr/earth-{normal,roughness,height}.png",
+      "tool": "Magnific PBR map extraction (Patina) from apps/web/public/textures/earth-color.webp",
+      "date": "2026-12-26",
+      "status": "accepted",
+      "used": "normal",
+      "note": "Not committed (large); kept on the owner's machine and in the owner's Magnific project \"Gebeta\". tools/assets/process.mjs turns the normal map to this project's convention by checking it against its own height map."
+    },
+    {
+      "id": "mat-pbr",
+      "source": "docs/design/scene/sources/pbr/mat-{normal,roughness,height}.png",
+      "tool": "Magnific PBR map extraction (Patina) from apps/web/public/textures/mat-color.webp",
+      "date": "2026-12-26",
+      "status": "accepted",
+      "used": "normal",
+      "note": "Not committed (large); kept on the owner's machine and in the owner's Magnific project \"Gebeta\". tools/assets/process.mjs turns the normal map to this project's convention by checking it against its own height map."
     }
   ]
 }

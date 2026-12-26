@@ -8,8 +8,8 @@ import { latest, now, useFeedback } from './feedbackStore';
 import { glowTexture } from './glowTexture';
 
 const GLINT_S = 0.4;
-/** The eye in the head's own frame: forward 1.05, up 1.85, out to the side 0.32. */
-const EYE_LOCAL: Vec3 = [1.05, 1.85, 0.32];
+/** The eye in the head's own frame, measured on the carved model: forward 0.98, up 1.67, out to the side 0.4. */
+const EYE_LOCAL: Vec3 = [0.98, 1.67, 0.4];
 
 /** Where the owning head's eye is in the world: A's head stands at +x facing −x, B's at −x facing +x. */
 export function eyePosition(player: Player): Vec3 {

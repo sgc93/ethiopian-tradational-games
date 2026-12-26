@@ -4,25 +4,22 @@ import { BLUEPRINT } from './blueprint';
 import type { Detail } from './bodyGeometry';
 import { buildBoardSet, type BoardSetData } from './boardSet';
 import { toBufferGeometry, type GeometryData } from './headGeometry';
-import { loadHeadSet } from './headMesh';
-import type { HeadSet } from './sculpt/pack';
+import { loadHead } from './headMesh';
 
 export interface BoardGeometry {
   body: THREE.BufferGeometry;
+  /** One ibex head, horns and all, in its own space; `headPlacement` says where each of the two stands. */
   head: THREE.BufferGeometry;
-  hornL: THREE.BufferGeometry;
-  hornR: THREE.BufferGeometry;
 }
 
 const WORKER_TIMEOUT_MS = 4000;
 const cache = new Map<Detail, Promise<BoardGeometry>>();
 
-function unpack(data: BoardSetData, heads: HeadSet<GeometryData> | null): BoardGeometry {
+function unpack(data: BoardSetData, head: GeometryData | null): BoardGeometry {
   const body = toBufferGeometry(data.parts.body);
   body.clearGroups();
   for (const g of data.bodyGroups) body.addGroup(g.start, g.count, g.materialIndex);
-  const part = (d: GeometryData | undefined) => (d ? toBufferGeometry(d) : new THREE.BufferGeometry());
-  return { body, head: part(heads?.head), hornL: part(heads?.hornL), hornR: part(heads?.hornR) };
+  return { body, head: head ? toBufferGeometry(head) : new THREE.BufferGeometry() };
 }
 
 function buildInWorker(detail: Detail): Promise<BoardSetData> {
@@ -48,19 +45,19 @@ function buildInWorker(detail: Detail): Promise<BoardSetData> {
 
 /**
  * The board set for a detail level, built once per session: the body in a worker when there is
- * one (else here), the prebuilt heads fetched alongside. A head set that cannot be fetched leaves
- * the board without heads rather than without a board.
+ * one (else here), the prebuilt head fetched alongside. A head that cannot be fetched leaves the
+ * board without heads rather than without a board.
  */
 export function loadBoardGeometry(detail: Detail): Promise<BoardGeometry> {
   let pending = cache.get(detail);
   if (!pending) {
     const inWorker = typeof Worker === 'undefined' ? Promise.reject(new Error('no Worker')) : buildInWorker(detail);
     const body = inWorker.catch(() => buildBoardSet(BLUEPRINT, detail));
-    const heads = loadHeadSet(detail).catch((e: unknown) => {
+    const head = loadHead(detail).catch((e: unknown) => {
       console.warn('the board’s heads could not be loaded', e);
       return null;
     });
-    pending = Promise.all([body, heads]).then(([b, h]) => unpack(b, h));
+    pending = Promise.all([body, head]).then(([b, h]) => unpack(b, h));
     cache.set(detail, pending);
   }
   return pending;
