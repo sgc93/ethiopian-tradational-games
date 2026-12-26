@@ -266,11 +266,11 @@ The owner asked on 2026-12-26 for the game's look to be rebuilt from the referen
 The heads are no longer modelled by hand. They are a carved model made by Magnific's image-to-3D from the owner's reference photographs of the head: front (08), side (07, and its mirror for the other side) and back (10).
 
 - **The model** has 294,388 triangles and a 4096 px colour atlas. Six clay views of it: [p9-head-model.jpg](p9-head-model.jpg). It is recorded in [`../../board/models/manifest.json`](../../board/models/manifest.json).
-- **The build** (`apps/web/scripts/build-heads.ts`) makes it fit to download. It scales the model to the blueprint's head, trims it to 30,000 triangles (12,000 on the lower tiers) keeping its uvs, and bakes the full model's surface normals into a normal map on those uvs, so the trimmed mesh still shows every cut. It grades the colour atlas to the board's own wood.
+- **The build** (`apps/web/scripts/build-heads.ts`) makes it fit to download. It scales the model to the blueprint's head, flares the neck's foot into the board's top at its two sides (as the carving in image 01 does), trims it to 30,000 triangles (12,000 on the lower tiers) keeping its uvs, and bakes the full model's surface normals into a normal map on those uvs, so the trimmed mesh still shows every cut. It grades the colour atlas to the board's own wood.
 - **In the game** a head is one mesh (horns included) with its own colour map and an object-space normal map, under the same oil finish as the board. It is mounted by position and turn, not moved in its geometry, because the normal map is in the head's own space.
 - **Gone:** the hand-built sculpt (`scene/board/sculpt/`: the signed-distance head, the swept horns, the marching-cubes mesher) and its tests. The pack format is now one mesh (`headPack.ts`, magic `IBX3`).
 
-In the game: [p9-head.jpg](p9-head.jpg), [p9-head-side.jpg](p9-head-side.jpg). The head before this part is [p7-head-after.jpg](p7-head-after.jpg).
+In the game: [p9-head.jpg](p9-head.jpg), [p9-head-side.jpg](p9-head-side.jpg) (taken before the foot was flared), [p9-head-front.jpg](p9-head-front.jpg). The head before this part is [p7-head-after.jpg](p7-head-after.jpg).
 
 ### The materials
 
@@ -290,4 +290,4 @@ Magnific's PBR extraction was run on the game's own tiles, and its maps replace 
 
 **Not judged here:** the frame rate with the heavier heads and two 2048 px textures on a real phone.
 
-**Still open:** the neck stands on the board with a seam; in the reference it flows into it. The stones, the carved band and the body's shape are still this project's own geometry.
+**Still open:** the neck's foot is flared at its sides only; at the front the store's rim, and at the back the board's end, leave no room. The stones, the carved band and the body's shape are still this project's own geometry.

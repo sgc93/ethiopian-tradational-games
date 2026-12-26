@@ -3,7 +3,7 @@
 // 290,000 triangles and a 4096 px colour atlas, far more than a phone should download, so for each
 // detail level this:
 //   1. moves the model into head-local units (u forward to the muzzle, v up from the board's top,
-//      w sideways), at the blueprint's height;
+//      w sideways), at the blueprint's height, and flares the neck's foot into the board's top;
 //   2. trims it to a triangle budget, keeping its uvs;
 //   3. bakes the full model's surface normals into a normal map on those uvs, so the trimmed mesh
 //      still shows every cut of the carving;
@@ -51,6 +51,12 @@ const BAKE = 2048;
 const HEAD_LIFT = 1.12;
 /** The neck's foot sinks this far into the board's top so the two meet without a seam. */
 const FOOT_SINK = 0.04;
+/**
+ * The neck's foot flares into the board's top at its two sides, as the reference carving's does
+ * (image 01): below this height the surface eases outward along a quarter circle, by up to this
+ * much. Front and back are left alone, where the store's rim and the board's end are.
+ */
+const FLARE = { height: 0.34, reach: 0.3 };
 
 const bp = data as unknown as Blueprint;
 
@@ -119,6 +125,27 @@ function toHeadLocal(position: Float32Array): Float32Array {
     out[i] = (position[i]! - (min[0] + max[0]) / 2) * scale + uMid;
     out[i + 1] = (position[i + 1]! - min[1]) * scale - FOOT_SINK;
     out[i + 2] = (position[i + 2]! - (min[2] + max[2]) / 2) * scale;
+  }
+  // The flare is measured out from the middle of the foot.
+  let footU = 0;
+  let footCount = 0;
+  for (let i = 0; i < out.length; i += 3) {
+    if (out[i + 1]! > FLARE.height) continue;
+    footU += out[i]!;
+    footCount++;
+  }
+  footU /= footCount;
+  for (let i = 0; i < out.length; i += 3) {
+    const t = Math.min(1, Math.max(0, out[i + 1]! / FLARE.height));
+    if (t >= 1) continue;
+    const du = out[i]! - footU;
+    const dw = out[i + 2]!;
+    const far = Math.hypot(du, dw) || 1;
+    // A quarter circle: level where it meets the board, upright where it meets the neck.
+    const ease = 1 - Math.sqrt(1 - (1 - t) ** 2);
+    const push = FLARE.reach * ease * (dw / far) ** 2;
+    out[i] = out[i]! + (du / far) * push;
+    out[i + 2] = out[i + 2]! + (dw / far) * push;
   }
   return out;
 }
