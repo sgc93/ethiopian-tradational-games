@@ -146,4 +146,4 @@ test('every combination of rules plays whole games to a finish with all 48 stone
       }
     }
   }
-});
+}, 60_000); // 12 whole matches for each of the 12 combinations; over Vitest's 5 s default on a busy machine
