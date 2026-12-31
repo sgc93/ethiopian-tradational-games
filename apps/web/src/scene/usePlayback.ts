@@ -5,7 +5,8 @@ import type { Sfx } from '../audio/sfx';
 import type { Session } from '../game/session';
 import type { Speed } from '../state/settings';
 import { now, useFeedback } from './feedback/feedbackStore';
-import { handSlot, stoneSlot, storeSlot, type Vec3 } from './layout';
+import { HAND_LEAD_MS, HAND_LINGER_MS, IDLE_HAND, type HandCue } from './handCue';
+import { handSlot, holeCenter, stoneSlot, storeSlot, type Vec3 } from './layout';
 import { planPlayback } from './playbackPlan';
 import { flight, type Motion } from './stoneMotion';
 import { StoneTracker, type StoneLocation } from './stoneTracker';
@@ -32,6 +33,12 @@ interface Args {
   positions: MutableRefObject<Vec3[]>;
   /** How far each stone has tumbled from its resting angle, in radians, by id; 0 at rest. */
   spins?: MutableRefObject<number[]>;
+  /**
+   * Given by a theme that shows the sowing hand: what the hand holds and where it should be, kept
+   * up to date as the move plays. With it a move waits a moment before its first pickup, so the
+   * hand can reach the cup.
+   */
+  hand?: MutableRefObject<HandCue>;
   onDone(turnId: number): void;
   onCounts(counts: number[]): void;
   onOwners(owners: readonly Player[]): void;
@@ -58,9 +65,10 @@ export function usePlayback(args: Args): void {
   const key = session ? `${session.id}:${session.turnId}:${session.phase === 'animating'}` : 'idle';
 
   useEffect(() => {
-    const { session, speed, sfx, positions, spins, onDone, onCounts, onOwners } = live.current;
+    const { session, speed, sfx, positions, spins, hand: cue, onDone, onCounts, onOwners } = live.current;
     const still = () => {
       if (spins) spins.current = [];
+      if (cue) cue.current = IDLE_HAND;
     };
     const feedback = useFeedback.getState();
 
@@ -167,16 +175,29 @@ export function usePlayback(args: Args): void {
     }
 
     let hand: number[] = [];
+    // With a hand to show, it first travels to the cup it will empty, and stays a moment over the last one.
+    const lead = cue ? HAND_LEAD_MS[speed] / 1000 : 0;
+    if (cue) {
+      const first = session.turnEvents.find((e) => e.type === 'pickup');
+      if (first?.type === 'pickup') {
+        const [x, , z] = holeCenter(first.hole);
+        tl.call(() => void (cue.current = { held: [], reach: [x, 0.12, z] }), [], 0);
+      }
+    }
+    let end = lead;
     for (const step of buildTimeline(session.turnEvents, speed)) {
       const e = step.event;
-      const at = step.atMs / 1000;
+      const at = lead + step.atMs / 1000;
+      end = Math.max(end, at + step.durationMs / 1000);
       const dur = step.durationMs / 1000;
       const moves = t.apply(e);
       const counts = allCounts(t);
       switch (e.type) {
         case 'pickup': {
           hand = moves.map((m) => m.id);
+          const held = [...hand];
           tl.call(() => (sfx.pickup(e.count), onCounts(counts), e.relay && feedback.push({ kind: 'relay', hole: e.hole, at: now() })), [], at);
+          if (cue) tl.call(() => void (cue.current = { held, reach: null }), [], at);
           // One after another, each a beat behind the last, all in the hand by the end of the step.
           const gap = Math.min(0.03, (dur * 0.35) / Math.max(1, hand.length));
           hand.forEach((id, i) => fly(id, () => handSlot(e.hole, i), at + i * gap, dur - hand.length * gap, 'lift', 0.5));
@@ -187,6 +208,12 @@ export function usePlayback(args: Args): void {
           if (id === undefined) break;
           const target = locationToPosition(moves[0]!.to);
           fly(id, () => target, at, dur, 'drop', tumble(id, 0.5));
+          if (cue) {
+            // The stone leaves the hand as it is tossed; an empty hand stays above the cup it sowed into.
+            const held = [...hand];
+            const over = handSlot(e.hole, 0);
+            tl.call(() => void (cue.current = { held, reach: over }), [], at);
+          }
           // The rest of the hand hops along to above the hole just sown into.
           hand.forEach((rid, i) => fly(rid, () => handSlot(e.hole, i), at, dur, 'carry'));
           // The stone lands four fifths of the way through; the rest is its bounce.
@@ -206,6 +233,7 @@ export function usePlayback(args: Args): void {
         }
       }
     }
+    if (cue && HAND_LINGER_MS[speed] > 0) tl.to({}, { duration: HAND_LINGER_MS[speed] / 1000 }, end);
   }, [key]);
 
   // Pausing (the game menu) holds the animation where it is.

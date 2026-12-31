@@ -1,3 +1,4 @@
+import type { ThemeId } from '../theme/theme';
 import type { PostLevel } from './tiers';
 
 export type PostEffect = 'smaa' | 'bloom' | 'depth-of-field' | 'tone-mapping' | 'grain' | 'vignette';
@@ -24,6 +25,22 @@ export function postEffects(level: PostLevel): PostEffect[] {
   const full = level === 'full';
   return [...(full ? (['smaa'] as const) : []), 'bloom', ...(full ? (['depth-of-field'] as const) : []), 'tone-mapping', 'grain', 'vignette'];
 }
+
+export interface PostLook {
+  bloom: { threshold: number; smoothing: number; intensity: number };
+  vignette: { offset: number; darkness: number };
+}
+
+/**
+ * How strong the lens effects are in each theme. The carved board is wood in daylight: only its
+ * brightest glints bloom. The machine is lit from inside (its channels, its eyes, its stones), so
+ * its lights are let glow well past their own edges, and the corners of the frame are drawn in
+ * further to hold the eye on the board.
+ */
+export const POST_LOOK: Record<ThemeId, PostLook> = {
+  classic: { bloom: { threshold: 0.92, smoothing: 0.025, intensity: 0.25 }, vignette: { offset: 0.3, darkness: 0.38 } },
+  mech: { bloom: { threshold: 1.3, smoothing: 0.2, intensity: 0.85 }, vignette: { offset: 0.28, darkness: 0.52 } },
+};
 
 /** What the lens is focused on: the board's centre, the play camera's target, in every view. */
 export const BOARD_FOCUS: [number, number, number] = [0, 0.4, 0];

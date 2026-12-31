@@ -25,6 +25,17 @@ export default defineConfig({
         // No webmanifest here: the plugin precaches the manifest itself, and listing it twice
         // (with different revisions) makes Workbox throw while the service worker starts.
         globPatterns: ['**/*.{js,css,html,woff2,svg,png,webp,json,bin}'],
+        // A second theme's pictures and models are not part of the first download: nobody who
+        // keeps the carved board should pay for them. They are fetched when the theme is first
+        // worn and kept from then on, so the theme also works offline after that.
+        globIgnores: ['themes/**'],
+        runtimeCaching: [
+          {
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/themes/'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'themes', expiration: { maxEntries: 60 } },
+          },
+        ],
         // One self-contained sw.js, so a worker that fails to start fails registration loudly,
         // instead of running without caching anything.
         inlineWorkboxRuntime: true,

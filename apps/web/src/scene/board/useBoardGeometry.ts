@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { BLUEPRINT } from './blueprint';
 import type { Detail } from './bodyGeometry';
 import { buildBoardSet, type BoardSetData } from './boardSet';
-import { toBufferGeometry, type GeometryData } from './headGeometry';
+import { toBufferGeometry } from './headGeometry';
 import { loadHead } from './headMesh';
 
 export interface BoardGeometry {
@@ -14,12 +14,13 @@ export interface BoardGeometry {
 
 const WORKER_TIMEOUT_MS = 4000;
 const cache = new Map<Detail, Promise<BoardGeometry>>();
+const bodies = new Map<Detail, Promise<THREE.BufferGeometry>>();
 
-function unpack(data: BoardSetData, head: GeometryData | null): BoardGeometry {
+function unpackBody(data: BoardSetData): THREE.BufferGeometry {
   const body = toBufferGeometry(data.parts.body);
   body.clearGroups();
   for (const g of data.bodyGroups) body.addGroup(g.start, g.count, g.materialIndex);
-  return { body, head: head ? toBufferGeometry(head) : new THREE.BufferGeometry() };
+  return body;
 }
 
 function buildInWorker(detail: Detail): Promise<BoardSetData> {
@@ -44,20 +45,32 @@ function buildInWorker(detail: Detail): Promise<BoardSetData> {
 }
 
 /**
- * The board set for a detail level, built once per session: the body in a worker when there is
- * one (else here), the prebuilt head fetched alongside. A head that cannot be fetched leaves the
- * board without heads rather than without a board.
+ * The board's body for a detail level (top, sides, bowls and feet, in three material groups),
+ * built once per session, in a worker when there is one (else here). Every theme shares it: the
+ * cups are where the rules and the camera expect them whatever the board is made of.
+ */
+export function loadBody(detail: Detail): Promise<THREE.BufferGeometry> {
+  let pending = bodies.get(detail);
+  if (!pending) {
+    const inWorker = typeof Worker === 'undefined' ? Promise.reject(new Error('no Worker')) : buildInWorker(detail);
+    pending = inWorker.catch(() => buildBoardSet(BLUEPRINT, detail)).then(unpackBody);
+    bodies.set(detail, pending);
+  }
+  return pending;
+}
+
+/**
+ * The carved board set for a detail level: the body, and the prebuilt ibex head fetched
+ * alongside. A head that cannot be fetched leaves the board without heads rather than without a board.
  */
 export function loadBoardGeometry(detail: Detail): Promise<BoardGeometry> {
   let pending = cache.get(detail);
   if (!pending) {
-    const inWorker = typeof Worker === 'undefined' ? Promise.reject(new Error('no Worker')) : buildInWorker(detail);
-    const body = inWorker.catch(() => buildBoardSet(BLUEPRINT, detail));
     const head = loadHead(detail).catch((e: unknown) => {
       console.warn('the board’s heads could not be loaded', e);
       return null;
     });
-    pending = Promise.all([body, head]).then(([b, h]) => unpack(b, h));
+    pending = Promise.all([loadBody(detail), head]).then(([body, h]) => ({ body, head: h ? toBufferGeometry(h) : new THREE.BufferGeometry() }));
     cache.set(detail, pending);
   }
   return pending;

@@ -1,6 +1,7 @@
 import { isValidMatchState, normalizeRules } from '@etg/gebeta-rules';
 import type { Mode, SavedSession } from '../game/session';
 import { LANGUAGES, SPEEDS, type Settings } from '../state/settings';
+import { THEMES } from '../theme/theme';
 
 const SETTINGS_KEY = 'gebeta.settings.v1';
 const SESSION_KEY = 'gebeta.session.v1';
@@ -44,6 +45,7 @@ export function loadSettings(fallback: Settings, store: Storage | null = default
     sound: bool('sound'),
     showCounts: bool('showCounts'),
     fixedCamera: bool('fixedCamera'),
+    theme: THEMES.includes(saved.theme as never) ? (saved.theme as Settings['theme']) : fallback.theme,
     // Each rule is taken on its own: a rule that is missing or unknown is the usual one.
     rules: saved.rules === undefined ? fallback.rules : normalizeRules(saved.rules),
   };

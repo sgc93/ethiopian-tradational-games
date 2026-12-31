@@ -1,4 +1,5 @@
 import { DEFAULT_RULES, type Rules } from '@etg/gebeta-rules';
+import { DEFAULT_THEME, type ThemeId } from '../theme/theme';
 
 export type Language = 'am' | 'en';
 export type Speed = 'normal' | 'fast' | 'skip';
@@ -9,6 +10,8 @@ export interface Settings {
   speed: Speed;
   showCounts: boolean;
   fixedCamera: boolean;
+  /** The look the game wears. */
+  theme: ThemeId;
   /** The rules the next game is started under. */
   rules: Rules;
 }
@@ -28,6 +31,7 @@ export function defaultSettings(env: DeviceEnv): Settings {
     speed: env.reducedMotion ? 'fast' : 'normal',
     showCounts: true,
     fixedCamera: false,
+    theme: DEFAULT_THEME,
     rules: DEFAULT_RULES,
   };
 }

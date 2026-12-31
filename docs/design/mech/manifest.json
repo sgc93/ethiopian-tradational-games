@@ -1,0 +1,104 @@
+{
+  "note": "Where the machine theme's pictures and model came from. All were made on 2026-12-30 in the owner's Magnific project \"Gebeta\" and saved under docs/design/mech/sources and docs/design/mech/models. Those source files are large and are not committed; the built outputs in apps/web/public/themes/mech are, so the game builds without them. Rebuild the pictures with apps/web/scripts/build-mech-textures.ts and the head with apps/web/scripts/build-heads.ts --theme mech.",
+  "look": {
+    "direction": "Science fiction first, with the game's Ethiopian things redesigned as machines: the board in armour plate, the Walia ibex heads as mechanical heads, the carved band's stepped zigzag as a channel of light, crystal stones, iris shutters over the stores, a robotic arm that sows. Set on a desert world with two suns.",
+    "keyPictures": {
+      "board": "VX2Pr02MMU",
+      "aMoveCloseUp": "IfVAJ3TtvE",
+      "homeScreen": "xSQt08RjfW",
+      "playScreen": "xSQtTnljfW"
+    },
+    "accepted": "The owner chose the desert world on 2026-12-30, asked for the iris store covers of the starship direction to be kept, and said \"Start building\" on the four key pictures."
+  },
+  "sources": [
+    {
+      "file": "sources/plate.png",
+      "creation": "rguIMWdxtc",
+      "what": "Sand-coloured armour plate, tiling",
+      "tool": "Magnific image generation (Nano Banana 3), 1k",
+      "builtTo": "plate-color.webp"
+    },
+    {
+      "file": "sources/plate-normal.png",
+      "creation": "LwHhdAnswO",
+      "what": "The plate's relief",
+      "tool": "Magnific PBR maps from plate.png",
+      "builtTo": "plate-normal.webp (recentred so a flat plate reads as flat)"
+    },
+    {
+      "file": "sources/plate-rough.png",
+      "creation": "LwHhdAnswO",
+      "what": "The plate's roughness",
+      "tool": "Magnific PBR maps from plate.png",
+      "builtTo": "plate-rough.webp (the map came out nearly black, a mirror: its detail is kept and stretched about a mean of 0.62)"
+    },
+    {
+      "file": "sources/rock.png",
+      "creation": "WDi7x1ocXe",
+      "what": "Cracked red desert rock, tiling",
+      "tool": "Magnific image generation (Nano Banana 3), 1k",
+      "builtTo": "rock-color.webp"
+    },
+    {
+      "file": "sources/rock-normal.png",
+      "creation": "CqB027BEEy",
+      "what": "The rock's relief",
+      "tool": "Magnific PBR maps from rock.png",
+      "builtTo": "rock-normal.webp"
+    },
+    {
+      "file": "sources/rock-rough.png",
+      "creation": "CqB027BEEy",
+      "what": "The rock's roughness",
+      "tool": "Magnific PBR maps from rock.png",
+      "builtTo": "not used: the floor is evenly rough"
+    },
+    {
+      "file": "sources/horizon.png",
+      "creation": "hupn66OvqL",
+      "what": "A strip of mesas on the horizon, four times as wide as tall, no suns",
+      "tool": "Magnific image generation (Nano Banana 3), 2k",
+      "builtTo": "horizon.webp: a sliver cut from each side, the picture's own sky cut away along the skyline, drawn with the mesas' feet on the ground line"
+    },
+    {
+      "file": "sources/ring.png",
+      "creation": "lJbaBcOgv9",
+      "what": "A ringed structure standing in the sky, on a transparent background",
+      "tool": "Magnific image generation (Nano Banana 3), 1k, transparent background",
+      "builtTo": "ring.webp"
+    }
+  ],
+  "models": [
+    {
+      "id": "mech-head",
+      "file": "models/mech-head.glb",
+      "creation": "SyKC8uXUb8",
+      "tool": "Magnific image-to-3D, Tripo v3.1 engine, four views, detailed texture, 300,000-face limit",
+      "views": {
+        "sheet": "SyKCoDnUb8 (one picture of four views, split into tiles)",
+        "front": "ov0ZPyY829",
+        "right": "ksCoVVD16B (the side view whose muzzle points right)",
+        "back": "lJbaBo2gv9",
+        "left": "cp3JLlq0eP"
+      },
+      "builtTo": "head-<detail>.bin, head-color-<detail>.webp, head-normal-<detail>.webp",
+      "result": "292,354 triangles, 158,682 vertices, one colour atlas; built to 29,998 triangles (full) and 12,000 (half)",
+      "status": "in use",
+      "check": "seen on the board in the game from the home view and both players' play views; it faces the same way as the carved head and needs no turn. Not yet compared tile by tile in a studio render beside its four views."
+    }
+  ],
+  "drawnInCode": "The band round the board's side (src/themes/mech/band.ts), the deck's seams, collars, studs and fasteners (materials.ts), the sky and its suns (world/sky.ts), the pad's frame, the iris shutters, the arm and the stones are drawn in code; nothing is downloaded for them. The pad's weave is the carved theme's own mat picture, shown as bronze.",
+  "interface": {
+    "note": "The same screens, layouts and sizes as the carved theme's, in the machine's materials. One stylesheet (apps/web/src/themes/mech/ui.css), fetched only with the theme and scoped under [data-theme='mech']; the carved interface is untouched.",
+    "materials": "Bars of gunmetal plate (the deck's own plate picture, darkened) edged with the stepped zigzag as a lit channel, a light running along it; panels of dark glass in an alloy frame with bolted corner brackets; headers and chosen things in oxidised-copper teal; keys of dark ceramic with two cut corners and a tell-tale in the left edge, the main action lit amber; round buttons and avatars drawn as the store's iris shutter; the crest as the ibex in a line of light; counts as dark-glass readouts with amber numerals.",
+    "drawn": "Everything is CSS and inline SVG. No picture was generated or downloaded for it; the only file it uses is /themes/mech/plate-color.webp.",
+    "unchanged": "The typefaces (Cinzel, EB Garamond, Noto Serif Ethiopic), the two players' accent colours, and the brass coin of the toss (it is part of the 3D scene).",
+    "pictures": [
+      "progress/08-interface-home.jpg",
+      "progress/09-interface-play.jpg",
+      "progress/10-interface-menu.jpg",
+      "progress/11-interface-round-end.jpg",
+      "progress/12-interface-small-phone-amharic.jpg"
+    ]
+  }
+}

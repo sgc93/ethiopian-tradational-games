@@ -84,3 +84,13 @@ test('rules are kept with the settings, and a broken rule falls back on its own'
   m.setItem('gebeta.settings.v1', JSON.stringify({ rules: { direction: 'clockwise', stranded: 'upwards' } }));
   expect(loadSettings(d, m).rules).toEqual({ ...d.rules, direction: 'clockwise' });
 });
+
+test('the saved theme is kept when it is one the game has, and falls back to the carved board otherwise', () => {
+  const store = memoryStorage();
+  store.setItem('gebeta.settings.v1', JSON.stringify({ theme: 'mech' }));
+  expect(loadSettings(defaultSettings({ languages: ['en'], reducedMotion: false }), store).theme).toBe('mech');
+  store.setItem('gebeta.settings.v1', JSON.stringify({ theme: 'chrome' }));
+  expect(loadSettings(defaultSettings({ languages: ['en'], reducedMotion: false }), store).theme).toBe('classic');
+  store.setItem('gebeta.settings.v1', JSON.stringify({}));
+  expect(loadSettings(defaultSettings({ languages: ['en'], reducedMotion: false }), store).theme).toBe('classic');
+});

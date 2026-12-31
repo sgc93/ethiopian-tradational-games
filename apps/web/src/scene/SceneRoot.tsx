@@ -1,16 +1,21 @@
-import { PerformanceMonitor, Stats, useProgress } from '@react-three/drei';
-import { Canvas, useFrame } from '@react-three/fiber';
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { PerformanceMonitor, Stats } from '@react-three/drei';
+import { Canvas } from '@react-three/fiber';
+import { lazy, Suspense, useState } from 'react';
 import * as THREE from 'three';
 import { useShallow } from 'zustand/react/shallow';
+import { useTheme } from '../theme/useTheme';
 import { useBoardGeometry } from './board/useBoardGeometry';
 import { BoardScene } from './BoardScene';
 import { Post } from './Post';
 import { useScene } from './sceneStore';
 import { TIERS } from './tiers';
 import { useTier } from './useTier';
+import { WorldReady } from './WorldReady';
 import { Daylight } from './world/Daylight';
 import { Yard } from './world/Yard';
+
+/** The machine theme's world, fetched only when that theme is worn. */
+const MechWorld = lazy(() => import('../themes/mech').then((m) => ({ default: m.MechWorld })));
 
 const showFps = typeof location !== 'undefined' && new URLSearchParams(location.search).has('fps');
 
@@ -20,40 +25,20 @@ function TierProbe() {
   return null;
 }
 
-/**
- * Mounts only once every sibling in its Suspense boundary has resolved, then waits for the board
- * and for the frames to be quick again: the first frames with everything in the scene upload the
- * buffers and compile the shaders, a stall of a second or two that must not land in the reveal.
- */
-function WorldReady() {
+/** The carved board's readiness: its body built and its heads fetched. */
+function YardReady() {
   const detail = useScene((s) => TIERS[s.tier].detail);
   const geometry = useBoardGeometry(detail);
-  const probe = useRef({ idle: 0, quick: 0 });
-  useEffect(() => {
-    probe.current = { idle: 0, quick: 0 };
-  }, [geometry]);
-  useFrame((_, delta) => {
-    if (!geometry || useScene.getState().worldReady) return;
-    const p = probe.current;
-    // The loaders flip busy and idle in bursts as textures arrive (the board's follow its geometry),
-    // so wait for a continuous idle stretch, read here and not through a lagging render.
-    if (useProgress.getState().active) {
-      p.idle = 0;
-      p.quick = 0;
-      return;
-    }
-    p.idle += delta;
-    // Then three quick frames in a row: enough for React to commit what arrived and draw it once.
-    // A machine that never manages a quick frame still gets its game after three idle seconds.
-    p.quick = delta < 0.1 ? p.quick + 1 : 0;
-    if ((p.idle > 0.3 && p.quick >= 3) || p.idle > 3) useScene.setState({ worldReady: true });
-  });
-  return null;
+  return <WorldReady built={geometry !== null} />;
 }
 
-/** The one canvas behind every screen: the board on its mat in the yard, in daylight, and the camera. */
+/**
+ * The one canvas behind every screen: the board, the world its theme sets it in (the mat in the
+ * yard in daylight, or the pad on the desert world) and the camera.
+ */
 export function SceneRoot() {
   const [declined, setDeclined] = useState(false);
+  const theme = useTheme();
   // A shallow pick, so per-frame writes to the store do not re-render the canvas.
   const { session, speed, sfx, suggested, onHoleTap, onAnimationDone, tier, fade, frameloop } = useScene(
     useShallow((s) => ({
@@ -85,11 +70,19 @@ export function SceneRoot() {
       >
         <PerformanceMonitor onDecline={() => setDeclined(true)} />
         <TierProbe />
-        <Daylight />
-        <Suspense fallback={null}>
-          <Yard />
-          <WorldReady />
-        </Suspense>
+        {theme === 'mech' ? (
+          <Suspense fallback={null}>
+            <MechWorld />
+          </Suspense>
+        ) : (
+          <>
+            <Daylight />
+            <Suspense fallback={null}>
+              <Yard />
+              <YardReady />
+            </Suspense>
+          </>
+        )}
         <BoardScene
           session={session}
           speed={speed}

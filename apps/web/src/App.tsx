@@ -13,6 +13,7 @@ import { TurnPhone } from './screens/TurnPhone';
 import { useApp } from './state/store';
 import { supportsWebGL2 } from './support';
 import { usePortrait } from './ui/orientation';
+import { useThemeSkin } from './theme/useThemeSkin';
 import { UiLayer } from './ui/UiLayer';
 import { urlOptions } from './urlOptions';
 
@@ -56,6 +57,7 @@ function useSound() {
 export function App() {
   const screen = useApp((s) => s.screen);
   useSound();
+  useThemeSkin();
   const webgl = useMemo(() => supportsWebGL2(), []);
   const portrait = usePortrait();
   // The scene loads behind the loading screen; the screens mount once the fire has flared.

@@ -9,10 +9,15 @@
 //      still shows every cut of the carving;
 //   4. grades the colour atlas to the board's own wood and scales it down.
 // Outputs: public/models/ibex-head-<detail>.bin and public/textures/ibex-head-{color,normal}-<detail>.webp.
-// Usage: node scripts/build-heads.ts [full|half]...
+//
+// The machine theme's head (docs/design/mech/models/mech-head.glb) goes through the same steps
+// with `--theme mech`, except that it keeps its own painted colour and its own foot (it is bolted
+// to the board, not carved from it). Its outputs are public/themes/mech/head-<detail>.bin and
+// head-{color,normal}-<detail>.webp.
+// Usage: node scripts/build-heads.ts [--theme mech] [full|half]...
 import { mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import { MeshoptSimplifier } from 'three/examples/jsm/libs/meshopt_simplifier.module.js';
 import data from '../src/scene/board/board-dimensions.json' with { type: 'json' };
 import type { Blueprint } from '../src/scene/board/blueprint.ts';
@@ -38,10 +43,53 @@ const here = import.meta.dirname;
 // sharp lives with the other asset tools.
 const sharp = createRequire(resolve(here, '../../../tools/assets/package.json'))('sharp') as Sharp;
 
-const SOURCE = resolve(here, '../../../docs/design/board/models/ibex-head.glb');
 const WOOD = resolve(here, '../public/textures/wood-color.webp');
-const MODELS = resolve(here, '../public/models');
-const TEXTURES = resolve(here, '../public/textures');
+
+interface HeadBuild {
+  source: string;
+  model(detail: string): string;
+  colour(detail: string): string;
+  normal(detail: string): string;
+  /** Grade the atlas to the board's wood, and flare the neck's foot into the board's top. */
+  carved: boolean;
+  /** Quarter turns about the vertical that bring the model's muzzle to +x. */
+  quarterTurns: number;
+  /** WebP quality of the normal and colour pictures. Plate and rivets cost more bytes than carving does. */
+  quality: { normal: number; colour: number };
+}
+
+const BUILDS: Record<string, HeadBuild> = {
+  classic: {
+    source: resolve(here, '../../../docs/design/board/models/ibex-head.glb'),
+    model: (d) => resolve(here, `../public/models/ibex-head-${d}.bin`),
+    colour: (d) => resolve(here, `../public/textures/ibex-head-color-${d}.webp`),
+    normal: (d) => resolve(here, `../public/textures/ibex-head-normal-${d}.webp`),
+    carved: true,
+    quarterTurns: 0,
+    quality: { normal: 88, colour: 80 },
+  },
+  mech: {
+    source: resolve(here, '../../../docs/design/mech/models/mech-head.glb'),
+    model: (d) => resolve(here, `../public/themes/mech/head-${d}.bin`),
+    colour: (d) => resolve(here, `../public/themes/mech/head-color-${d}.webp`),
+    normal: (d) => resolve(here, `../public/themes/mech/head-normal-${d}.webp`),
+    carved: false,
+    quarterTurns: 0,
+    quality: { normal: 70, colour: 74 },
+  },
+};
+
+const args = process.argv.slice(2);
+const flag = (name: string): string | undefined => {
+  const i = args.indexOf(name);
+  return i < 0 ? undefined : args.splice(i, 2)[1];
+};
+const themeName = flag('--theme') ?? 'classic';
+const found = BUILDS[themeName];
+if (!found) throw new Error(`no head for theme "${themeName}"`);
+const build: HeadBuild = found;
+// `--turn n` overrides the quarter turns, for finding which way a new model faces.
+const quarterTurns = Number(flag('--turn') ?? build.quarterTurns);
 
 /** Triangles and texture size for each detail level. */
 export const BUDGET = { full: { triangles: 30000, texture: 2048 }, half: { triangles: 12000, texture: 1024 } } as const;
@@ -107,7 +155,17 @@ function smoothNormals(position: Float32Array, index: Uint32Array): Float32Array
 }
 
 /** The model in head-local units: as tall as the blueprint's head, its length centred where the blueprint's is. */
-function toHeadLocal(position: Float32Array): Float32Array {
+function toHeadLocal(source: Float32Array): Float32Array {
+  // Turned about the vertical so the muzzle points along +x.
+  const position = new Float32Array(source.length);
+  const turn = (quarterTurns * Math.PI) / 2;
+  const cos = Math.round(Math.cos(turn));
+  const sin = Math.round(Math.sin(turn));
+  for (let i = 0; i < source.length; i += 3) {
+    position[i] = source[i]! * cos + source[i + 2]! * sin;
+    position[i + 1] = source[i + 1]!;
+    position[i + 2] = -source[i]! * sin + source[i + 2]! * cos;
+  }
   const min: V3 = [Infinity, Infinity, Infinity];
   const max: V3 = [-Infinity, -Infinity, -Infinity];
   for (let i = 0; i < position.length; i += 3) {
@@ -126,6 +184,7 @@ function toHeadLocal(position: Float32Array): Float32Array {
     out[i + 1] = (position[i + 1]! - min[1]) * scale - FOOT_SINK;
     out[i + 2] = (position[i + 2]! - (min[2] + max[2]) / 2) * scale;
   }
+  if (!build.carved) return out;
   // The flare is measured out from the middle of the foot.
   let footU = 0;
   let footCount = 0;
@@ -334,6 +393,12 @@ function litMean(rgb: Buffer, channels: number, covered?: Uint8Array): V3 {
  */
 async function gradedAtlas(atlas: Uint8Array, covered: Uint8Array, size: number): Promise<Buffer> {
   const head = await sharp(atlas).removeAlpha().resize(size, size, { kernel: 'lanczos3' }).raw().toBuffer({ resolveWithObject: true });
+  // A head that is not carved from the board's wood keeps the colour it was painted.
+  if (!build.carved) {
+    const plain = Buffer.alloc(size * size * 3);
+    for (let k = 0; k < size * size; k++) for (let j = 0; j < 3; j++) plain[k * 3 + j] = head.data[k * head.info.channels + j]!;
+    return plain;
+  }
   const wood = await sharp(WOOD).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const w = litMean(wood.data, wood.info.channels);
   const grey = 0.3 * w[0] + 0.5 * w[1] + 0.2 * w[2];
@@ -350,11 +415,11 @@ async function gradedAtlas(atlas: Uint8Array, covered: Uint8Array, size: number)
 
 const kb = (file: string) => `${(statSync(file).size / 1024).toFixed(0)} KB`;
 
-const details = (process.argv.length > 2 ? process.argv.slice(2) : ['full', 'half']) as (keyof typeof BUDGET)[];
-mkdirSync(MODELS, { recursive: true });
+const details = (args.length > 0 ? args : ['full', 'half']) as (keyof typeof BUDGET)[];
+mkdirSync(dirname(build.model('full')), { recursive: true });
 
 const started = Date.now();
-const glb = readGlb(SOURCE);
+const glb = readGlb(build.source);
 const source = meshOf(glb);
 const position = toHeadLocal(source.position);
 const normal = smoothNormals(position, source.index);
@@ -373,16 +438,16 @@ for (const detail of details) {
     index: low.index,
   };
   if (mesh.index.length / 3 > budget.triangles) throw new Error(`${detail}: ${mesh.index.length / 3} triangles, over the ${budget.triangles} budget`);
-  const model = resolve(MODELS, `ibex-head-${detail}.bin`);
+  const model = build.model(detail);
   writeFileSync(model, new Uint8Array(encodeHead(mesh)));
 
   let field: Field = { size: baked.size, data: new Float32Array(baked.data), mask: new Uint8Array(baked.mask) };
   while (field.size > budget.texture) field = halve(field);
   dilate(field, 16);
-  const normals = resolve(TEXTURES, `ibex-head-normal-${detail}.webp`);
-  await sharp(normalBytes(field), { raw: { width: field.size, height: field.size, channels: 3 } }).webp({ quality: 88, smartSubsample: true }).toFile(normals);
-  const colours = resolve(TEXTURES, `ibex-head-color-${detail}.webp`);
-  await sharp(colour, { raw: { width: BAKE, height: BAKE, channels: 3 } }).resize(budget.texture, budget.texture, { kernel: 'lanczos3' }).webp({ quality: 80 }).toFile(colours);
+  const normals = build.normal(detail);
+  await sharp(normalBytes(field), { raw: { width: field.size, height: field.size, channels: 3 } }).webp({ quality: build.quality.normal, smartSubsample: true }).toFile(normals);
+  const colours = build.colour(detail);
+  await sharp(colour, { raw: { width: BAKE, height: BAKE, channels: 3 } }).resize(budget.texture, budget.texture, { kernel: 'lanczos3' }).webp({ quality: build.quality.colour }).toFile(colours);
   console.log(`${detail}: ${mesh.index.length / 3} triangles, ${mesh.position.length / 3} vertices; model ${kb(model)}, normals ${kb(normals)}, colour ${kb(colours)}`);
 }
 console.log(`${((Date.now() - started) / 1000).toFixed(1)} s`);
